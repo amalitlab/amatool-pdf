@@ -10,7 +10,7 @@ vi.mock('../lib/fonts.js', () => ({ getFontReport: async () => report }));
 
 import { createApp } from '../app.js';
 
-describe('GET /convert/info fonts (hadrontool-pdf#6)', () => {
+describe('GET /convert/info fonts (amatool-pdf#6)', () => {
   it('reports the installed families and any declared family the image lacks', async () => {
     const res = await request(createApp()).get('/convert/info');
     expect(res.status).toBe(200);

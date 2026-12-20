@@ -1,8 +1,8 @@
-# hadrontool-pdf
+# amatool-pdf
 
-Stateless microservice for the Hadron platform that converts **Markdown → PDF**
+Stateless microservice for the Amalit platform that converts **Markdown → PDF**
 and extracts **PDF → Markdown** (text). It holds no database, no keys, and no
-access-control logic — `hadron-server` stays the front door (auth, decryption,
+access-control logic — `amalit-server` stays the front door (auth, decryption,
 node loading) and calls this service over HTTP for the heavy rendering step.
 
 See [docs/architecture.md](docs/architecture.md) for where this sits in the

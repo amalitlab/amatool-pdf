@@ -130,7 +130,7 @@ convertRouter.post(
  * Body: { markdown: string, options?: { title, css } }
  * Returns: a complete, self-contained text/html document by default, or
  * { html, bytes } when the client sends `Accept: application/json` /
- * `?format=json` (the shape hadron-server's `nodeExport` HTML path consumes).
+ * `?format=json` (the shape amalit-server's `nodeExport` HTML path consumes).
  */
 convertRouter.post(
   '/markdown-to-html',
@@ -239,11 +239,11 @@ convertRouter.get('/info', async (_req, res, next) => {
   try {
     const fonts = await getFontReport();
     res.json({
-      service: 'hadrontool-pdf',
+      service: 'amatool-pdf',
       directions: ['markdown-to-pdf', 'html-to-pdf', 'markdown-to-html', 'pdf-to-markdown', 'html-to-markdown'],
       allowRemote: config.allowRemote,
       authRequired: Boolean(config.serviceToken),
-      // Installed font families, read from the container's fontconfig (hadrontool-pdf#6): a render that falls back
+      // Installed font families, read from the container's fontconfig (amatool-pdf#6): a render that falls back
       // to another typeface still returns 200, so a caller asserts coverage here instead of discovering it in a PDF.
       fonts,
     });

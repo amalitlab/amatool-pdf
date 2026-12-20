@@ -1,33 +1,33 @@
-# Agent dev guide — hadrontool-pdf
+# Agent dev guide — amatool-pdf
 
-**hadrontool-pdf** is a **stateless microservice** for the Hadron platform: it converts
+**amatool-pdf** is a **stateless microservice** for the Amalit platform: it converts
 **Markdown → PDF** (Puppeteer/Chromium) and extracts **PDF → Markdown** text. It holds
-no database, no keys, and no access-control logic — `hadron-server` stays the front door
+no database, no keys, and no access-control logic — `amalit-server` stays the front door
 (auth, decryption, node loading) and calls this service over HTTP for the heavy render.
 See [docs/architecture.md](docs/architecture.md) for the boundary.
 
-## Use of Hadron
+## Use of Amalit
 
-Hadron is the platform's institutional memory. Relevant memories:
+Amalit is the platform's institutional memory. Relevant memories:
 
 - `hrn:mem:hadronmemory.com:hadrontool-pdf` — this tool's own findings/conventions
 - `hrn:mem:hadronmemory.com:dev` — shared findings, conventions, ops, the `preflight` routing index
 - `hrn:mem:hadronmemory.com:hadron-server` — the caller; newer server findings/conventions
 - `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation). This service implements
   the PDF render path of the **export contract** at `cor:int:020:02` (presentation export; HTML/PDF
-  phases tracked in hadron-server#394).
+  phases tracked in amalit-server#394).
 
-(1) **Query Hadron before reading code.** For the topics/entities in a request, run
+(1) **Query Amalit before reading code.** For the topics/entities in a request, run
 `hadron_find_nodes` first, then `hadron_get_node` on promising hits; cite node `loc` values.
 
 (2) Read `hadron_get_node hrn:node:hadronmemory.com:dev:instructions` once per session (what
-Hadron is, URN grammar, the specs corpus), and `hadron_get_node hrn:node:hadronmemory.com:dev:preflight`
+Amalit is, URN grammar, the specs corpus), and `hadron_get_node hrn:node:hadronmemory.com:dev:preflight`
 before a change (the shared server/platform routing index).
 
 (3) Capture a non-obvious finding the moment it emerges (`hadron_create_node` / `hadron_update_node`) —
 don't batch to end-of-session.
 
-(4) The **Hadron CLI is a superset of the MCP tools**: e.g. `hadron spec get cor:int:020:02 -m hadronmemory.com:specs`.
+(4) The **Amalit CLI is a superset of the MCP tools**: e.g. `amalit spec get cor:int:020:02 -m hadronmemory.com:specs`.
 
 ## Quick reference
 
@@ -43,7 +43,7 @@ npm run test:watch # vitest
 
 - `POST /convert/markdown-to-pdf` — render Markdown to PDF; returns `application/pdf` bytes,
   or `{ pdfBase64, bytes }` with `Accept: application/json` / `?format=base64` (for embedding
-  in a GraphQL response — the shape `hadron-server`'s `nodeExport` PDF path consumes).
+  in a GraphQL response — the shape `amalit-server`'s `nodeExport` PDF path consumes).
 - `POST /convert/html-to-pdf` — render HTML to PDF; same response shapes,
   auth and page geometry as `markdown-to-pdf`. JSON `{ html, options? }`, or a raw `text/html` body
   when no options are needed. The HTML is rendered **verbatim** — no wrapper, no default
@@ -55,7 +55,7 @@ npm run test:watch # vitest
   `htmlToPdf()` the Markdown path calls as its second stage, so it adds no rendering capability.
 - `POST /convert/markdown-to-html` — render Markdown to a complete, self-contained HTML document
   (inline print CSS, no external fetches); returns `text/html` bytes, or `{ html, bytes }` with
-  `Accept: application/json` / `?format=json`. Consumer: `hadron-server`'s `nodeExport` HTML phase
+  `Accept: application/json` / `?format=json`. Consumer: `amalit-server`'s `nodeExport` HTML phase
   (`cor:int:020:02` / #394), which the portal export/Download button routes through. Pure/synchronous
   — no Chromium. Same `markdownToHtml()` renderer the PDF path uses as its first stage.
 - `POST /convert/pdf-to-markdown` — extract Markdown from a PDF (raw `application/pdf` body or
@@ -82,7 +82,7 @@ npm run test:watch # vitest
 ## Things to know before editing
 
 - **Stateless boundary is the point.** No DB, no encryption, no node loading, no ACL — if a
-  change wants any of those, it belongs in `hadron-server`, not here. Keep this service a pure
+  change wants any of those, it belongs in `amalit-server`, not here. Keep this service a pure
   render/extract function over its HTTP inputs.
 - **Auth:** all `/convert/*` routes require `Authorization: Bearer $PDF_SERVICE_TOKEN` when that
   env var is set; in production the service **refuses to start without it**.

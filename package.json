@@ -1,7 +1,7 @@
 {
-  "name": "@hadron/hadrontool-pdf",
+  "name": "@amalit/amatool-pdf",
   "version": "0.1.0",
-  "description": "Hadron PDF tool — stateless microservice that converts Markdown to PDF and extracts Markdown text back from PDF.",
+  "description": "Amalit PDF tool — stateless microservice that converts Markdown to PDF and extracts Markdown text back from PDF.",
   "type": "module",
   "main": "dist/index.js",
   "engines": {
