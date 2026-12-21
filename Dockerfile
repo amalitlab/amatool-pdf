@@ -1,10 +1,10 @@
-# hadrontool-pdf — stateless Markdown<->PDF renderer.
+# amatool-pdf — stateless Markdown<->PDF renderer.
 #
 # Built by Komodo from this repo's `main`, pushed to GHCR, deployed on the
 # `komodo_default` network as an INTERNAL-ONLY service: no Traefik router, no
-# public DNS. hadron-server reaches it by container name at http://hadrontool-pdf:8080.
+# public DNS. amalit-server reaches it by container name at http://hadrontool-pdf:8080.
 # Secrets are injected at runtime by Doppler (`doppler run --`), matching
-# hadron-server / hadron-portal — Komodo sets only DOPPLER_TOKEN.
+# amalit-server / amalit-portal — Komodo sets only DOPPLER_TOKEN.
 #
 # Base: the official Puppeteer image ships a Chromium matching the puppeteer npm
 # version. KEEP THIS TAG IN SYNC with the locked `puppeteer` in package-lock.json
@@ -21,7 +21,7 @@ RUN apt-get update \
   && apt-get purge -y curl gnupg && apt-get autoremove -y \
   && rm -rf /var/lib/apt/lists/*
 
-# Font policy (hadrontool-pdf#6): declared here, not inherited from the base image. The base installs fonts-ipafont-gothic,
+# Font policy (amatool-pdf#6): declared here, not inherited from the base image. The base installs fonts-ipafont-gothic,
 # fonts-wqy-zenhei, fonts-thai-tlwg, fonts-khmeros, fonts-kacst and fonts-freefont-ttf; whatever else it resolves (Liberation,
 # DejaVu) is incidental and can change with a pin bump. Declaring the set makes it a guarantee:
 #  - fonts-liberation: Liberation Sans/Serif/Mono, metric-compatible with Arial/Times New Roman/Courier New.

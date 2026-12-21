@@ -1,12 +1,12 @@
 name: CI
 
-# Gate for hadrontool-pdf. Komodo builds + deploys this service's image on
+# Gate for amatool-pdf. Komodo builds + deploys this service's image on
 # every push to `main` (Deployment "redeploy_on_build"), with no other check
 # in between — so a broken merge ships straight to the alpha container. This
 # workflow is that missing check: typecheck, tests, and a full `tsc` build run
 # on every PR and on `main`, so a regression fails here before it can deploy.
 #
-# (Context: issue hadron-server#503 — the html-to-markdown route was merged but
+# (Context: issue amalit-server#503 — the html-to-markdown route was merged but
 # never validated/redeployed. This closes the "no gate" half of that gap.)
 
 on:

@@ -6,7 +6,7 @@ import { closeBrowser, getBrowser } from './lib/browser.js';
 const app = createApp();
 
 const server = app.listen(config.port, () => {
-  logger.info('hadrontool-pdf listening', {
+  logger.info('amatool-pdf listening', {
     port: config.port,
     env: config.nodeEnv,
     authRequired: Boolean(config.serviceToken),

@@ -5,7 +5,7 @@ import { logger } from '../logger.js';
 const execFileAsync = promisify(execFile);
 
 /**
- * Families the Dockerfile declares on purpose (hadrontool-pdf#6): the Latin design-font substitutes
+ * Families the Dockerfile declares on purpose (amatool-pdf#6): the Latin design-font substitutes
  * (`fonts-liberation`, metric-compatible with Arial/Times/Courier) and the scripts the base image lacks
  * (`fonts-noto-core`: Hebrew, Devanagari), and GNU FreeFont (`fonts-freefont-ttf`: Latin/Cyrillic/Greek). KEEP IN SYNC with the Dockerfile's package list and its build-time check.
  */
