@@ -16,7 +16,7 @@ implementation spec.
 | Prior art | What we take from it |
 |---|---|
 | [`design:export-node-pdf`](hrn:node:hadronmemory.com:hadron-server:design:export-node-pdf) | The whole boundary analysis. It recommends **splitting the PDF pipeline at HTML→PDF**: amalit-server keeps auth + decryption + node loading; a **stateless renderer holds no DB, no keys, no access-control logic**. It also picks **Chromium (Puppeteer)** over pure-JS for Markdown fidelity, rules out hosted SaaS render APIs (in-infra privacy posture), and says **delete any `/tmp` "file mode."** This tool is that renderer. |
-| [amatool-email architecture](https://github.com/hadron-memory/hadrontool-email) | The "a tool is a separate process that owns one provider-specific concern" shape, and the deployment model (separate container alongside amalit-server). |
+| [amatool-ms-exchange architecture](https://github.com/amalitlab/amatool-ms-exchange) | The "a tool is a separate process that owns one provider-specific concern" shape, and the deployment model (separate container alongside amalit-server). |
 
 **One difference from the design node, by request:** the node's recommendation
 A draws the boundary at **HTML→PDF** (amalit-server does Markdown→HTML). Here the
@@ -44,14 +44,14 @@ two pure functions without touching the rendering core.
 │  • canReadMemory / access control     — unchanged                      │
 │  • decryptNodesBatch + loadAndRender  — node -> Markdown (with edges)  │
 │  • exportNodeToPDF GraphQL resolver    — auth + data access only       │
-│      └─ POST Markdown -> amatool-pdf, gets PDF bytes back           │
+│      └─ POST Markdown -> amatool-pdf, gets PDF bytes back              │
 └───────────────────────────────┬──────────────────────────────────────┘
                  HTTP  POST /convert/markdown-to-pdf   (Bearer token)
                  HTTP  POST /convert/pdf-to-markdown
                                 │
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────┐
-│  amatool-pdf  (THIS REPO — separate process/container)             │
+│  amatool-pdf  (THIS REPO — separate process/container)                │
 │                                                                        │
 │  • marked (GFM + highlight.js)  — Markdown -> styled HTML              │
 │  • Puppeteer / Chromium         — HTML -> PDF (one warm browser)       │
@@ -89,7 +89,7 @@ is needed. A failed request is simply retried.
 ## Engine choices
 
 - **Markdown → PDF: Chromium via Puppeteer.** Per the design node's engine
-  trade-off, a Amalit document is rendered Markdown, so fidelity (tables, code,
+  trade-off, an Amalit document is rendered Markdown, so fidelity (tables, code,
   CSS, page breaks, fonts) favors a browser engine over a pure-JS primitive
   mapper. One browser is launched at boot and **reused** across requests to
   amortize the ~200-500ms launch cost; each request renders on a throwaway page.
