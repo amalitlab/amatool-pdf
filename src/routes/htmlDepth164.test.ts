@@ -81,6 +81,11 @@ describe('html-to-markdown depth limit', () => {
     expect(res.body.markdown).toContain('kept');
   });
 
+  it('void elements (br, hr, img) add no depth: 1000 divs each holding a br and an hr convert', async () => {
+    const res = await post('<div>a<br><hr>'.repeat(1000) + '</div>'.repeat(1000));
+    expect(res.status).toBe(200);
+  });
+
   it('siblings are not depth: 5000 flat paragraphs convert', async () => {
     const res = await post('<p>a</p>'.repeat(5000));
     expect(res.status).toBe(200);

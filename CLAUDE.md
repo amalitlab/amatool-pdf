@@ -66,7 +66,8 @@ npm run test:watch # vitest
   page's main article, extracted client-side (reader mode) by the caller, not a raw full page —
   being imported into a node (the Chrome-extension web-clip path). HTML is **sanitized** first
   (scripts/styles/handlers and non-http(s) URLs dropped); conversion is **lossy** (no perfect
-  table/layout round-trip). Pure/synchronous — no Chromium. Import direction has no export-contract
+  table/layout round-trip). A page nested deeper than 1000 elements (counted after sanitizing) is refused whole with
+  `422 { error, code: "HTML_TOO_DEEP", max: 1000 }`. Pure/synchronous — no Chromium. Import direction has no export-contract
   spec (`cor:int:020:02`/#394 are the reverse, node→render).
 - `GET /convert/info` (config surface, plus `fonts`: installed families from the container's `fc-list` and any declared family that is missing; `REQUIRED_FAMILIES` in `src/lib/fonts.ts` mirrors the Dockerfile's font packages) · `GET /healthz` (liveness) · `GET /readyz` (readiness + Chromium warm).
 

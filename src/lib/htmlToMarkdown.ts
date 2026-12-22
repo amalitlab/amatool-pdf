@@ -2,7 +2,8 @@ import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import sanitizeHtml from 'sanitize-html';
 import type { HtmlToMarkdownResult } from '../types.js';
-import { MAX_TITLE_CHARS } from '../types.js';
+import { MAX_HTML_DEPTH, MAX_TITLE_CHARS } from '../types.js';
+import { HtmlTooDeepError, htmlDepth, isStackOverflow } from './htmlDepth.js';
 
 /**
  * The structural tags we keep before converting to Markdown. Anything not in
@@ -73,10 +74,18 @@ export function htmlToMarkdown(html: string, options?: { title?: string }): Html
     nonTextTags: ['script', 'style', 'noscript', 'textarea', 'title'],
   });
 
-  const markdown = turndown
-    .turndown(clean)
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  // Refuse a page nested too deeply, whole, before converting any of it (hadron-internal#164).
+  if (htmlDepth(clean) > MAX_HTML_DEPTH) throw new HtmlTooDeepError();
+
+  let converted: string;
+  try {
+    converted = turndown.turndown(clean);
+  } catch (err) {
+    // The depth check is the guard; a stack overflow that still gets through is the same refusal, never a bare 500.
+    if (isStackOverflow(err)) throw new HtmlTooDeepError();
+    throw err;
+  }
+  const markdown = converted.replace(/\n{3,}/g, '\n\n').trim();
 
   const title = options?.title?.trim() || extractTitle(html);
 
