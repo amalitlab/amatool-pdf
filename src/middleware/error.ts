@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { logger } from '../logger.js';
+import { HtmlTooDeepError } from '../lib/htmlDepth.js';
 
 /** Thrown by route handlers to return a specific HTTP status with a message. */
 export class HttpError extends Error {
@@ -21,6 +22,10 @@ export function notFound(_req: Request, res: Response): void {
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof ZodError) {
     res.status(400).json({ error: 'invalid request', details: err.issues });
+    return;
+  }
+  if (err instanceof HtmlTooDeepError) {
+    res.status(422).json({ error: err.message, code: err.code, max: err.max });
     return;
   }
   if (err instanceof HttpError) {

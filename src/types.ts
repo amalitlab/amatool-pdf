@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** Shared input limits (kept in one place so every mode enforces the same cap). */
 export const MAX_HTML_CHARS = 5_000_000;
 export const MAX_TITLE_CHARS = 500;
+/** Deepest element nesting html-to-markdown converts (counted on the elements kept after sanitizing). */
+export const MAX_HTML_DEPTH = 1000;
 
 /** Page geometry options shared by the markdown->PDF endpoint. */
 export const PdfOptionsSchema = z
