@@ -26,8 +26,8 @@ describe('htmlDepth (sanitizer output, counted without recursion)', () => {
   });
 
   it('stops scanning once the depth passes a given limit', () => {
-    // Without a limit the whole page is scanned; with one the scan ends at the first element past it, so a page
-    // of any size costs at most limit + 1 elements.
+    // Without a limit the whole page is scanned; with one the scan stops at the first element past it and returns
+    // limit + 1, without reading the rest of the page.
     const deep = '<div>'.repeat(5000) + '</div>'.repeat(5000);
     expect(htmlDepth(deep)).toBe(5000);
     expect(htmlDepth(deep, 1000)).toBe(1001);
