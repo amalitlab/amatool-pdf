@@ -20,6 +20,22 @@ describe('htmlDepth (sanitizer output, counted without recursion)', () => {
     expect(htmlDepth('<a href="https://x.y" title="a&gt;b&lt;div&gt;">t</a>')).toBe(1);
   });
 
+  it('escaped markup in text and attribute values is text, not an element', () => {
+    expect(htmlDepth('<p>&lt;div&gt;&lt;div&gt;&lt;div&gt;</p>')).toBe(1);
+    expect(htmlDepth('<a href="https://x.y/?q=&lt;b&gt;" title="&lt;/a&gt;">t</a>')).toBe(1);
+  });
+
+  it('stops scanning once the depth passes a given limit', () => {
+    // Without a limit the whole page is scanned; with one the scan ends at the first element past it, so a page
+    // of any size costs at most limit + 1 elements.
+    const deep = '<div>'.repeat(5000) + '</div>'.repeat(5000);
+    expect(htmlDepth(deep)).toBe(5000);
+    expect(htmlDepth(deep, 1000)).toBe(1001);
+    // At or under the limit the answer is the exact depth, as without a limit.
+    expect(htmlDepth('<div><div></div></div>', 2)).toBe(2);
+    expect(htmlDepth('<div><div><div></div></div></div>', 2)).toBe(3);
+  });
+
   it('survives a depth no recursive walk could', () => {
     expect(htmlDepth('<div>'.repeat(100_000) + '</div>'.repeat(100_000))).toBe(100_000);
   });
