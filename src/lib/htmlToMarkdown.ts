@@ -3,6 +3,7 @@ import { gfm } from 'turndown-plugin-gfm';
 import sanitizeHtml from 'sanitize-html';
 import type { HtmlToMarkdownResult } from '../types.js';
 import { MAX_HTML_DEPTH, MAX_TITLE_CHARS } from '../types.js';
+import { logger } from '../logger.js';
 import { HtmlTooDeepError, htmlDepth, isStackOverflow } from './htmlDepth.js';
 
 /**
@@ -74,15 +75,24 @@ export function htmlToMarkdown(html: string, options?: { title?: string }): Html
     nonTextTags: ['script', 'style', 'noscript', 'textarea', 'title'],
   });
 
-  // Refuse a page nested too deeply, whole, before converting any of it (hadron-internal#164).
-  if (htmlDepth(clean) > MAX_HTML_DEPTH) throw new HtmlTooDeepError();
+  // Refuse a page nested too deeply, whole, before converting any of it. The scan stops past the limit, so the depth
+  // is "at least" this much. The warning carries metadata only, never a word of the page.
+  const depth = htmlDepth(clean, MAX_HTML_DEPTH);
+  if (depth > MAX_HTML_DEPTH) {
+    logger.warn('html refused: nested too deeply', { reason: 'depth-limit', max: MAX_HTML_DEPTH, depthAtLeast: depth });
+    throw new HtmlTooDeepError();
+  }
 
   let converted: string;
   try {
     converted = turndown.turndown(clean);
   } catch (err) {
     // The depth check is the guard; a stack overflow that still gets through is the same refusal, never a bare 500.
-    if (isStackOverflow(err)) throw new HtmlTooDeepError();
+    // The answer's `max` stays the limit although this page is shallower than it: the stack, not the limit, gave out.
+    if (isStackOverflow(err)) {
+      logger.warn('html refused: converter stack overflow', { reason: 'converter-stack-overflow', max: MAX_HTML_DEPTH, depth });
+      throw new HtmlTooDeepError();
+    }
     throw err;
   }
   const markdown = converted.replace(/\n{3,}/g, '\n\n').trim();
