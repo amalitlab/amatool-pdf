@@ -17,8 +17,8 @@ export class HtmlTooDeepError extends Error {
 
 /**
  * Void elements add no depth. The sanitizer writes them self-closed (`<br />`), which the `/>` test below already
- * covers; the set is kept on purpose so the bare spelling (`<br>`) is also exact for a caller that did not come
- * through the sanitizer's output form.
+ * covers, so this set is a harmless extra: it also keeps the bare spelling (`<br>`) from counting as depth, but the
+ * count is promised exact for sanitizer output only (see {@link htmlDepth}).
  */
 const VOID_TAGS = new Set(['br', 'hr', 'img']);
 const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*?(\/?)>/g;
@@ -31,8 +31,9 @@ const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*?(\/?)>/g;
  *  - `<` and `>` inside text and attribute values are escaped (`&lt;`, `&gt;`), so no `>` ends a tag early and no
  *    text looks like an element.
  *
- * With `limit`, the scan stops at the first element that goes deeper than it and returns that depth (`limit + 1`), so
- * a page of any size costs at most `limit + 1` elements to refuse. Without it, or at or under it, the depth is exact.
+ * With `limit`, the scan stops at the first element that goes deeper than it and returns that depth (`limit + 1`),
+ * without reading the rest of the page. The tags before that element are all read. Without a limit, or at or under it,
+ * the depth is exact.
  */
 export function htmlDepth(html: string, limit = Infinity): number {
   let depth = 0;
